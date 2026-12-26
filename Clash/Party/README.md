@@ -14,7 +14,8 @@
 
 - 区域分组只分析静态节点名。纯代理集合订阅可通过 Select、Auto、Fallback 和负载均衡使用。
 - Twitch 匹配 ttvnw.net，直播视频仍按 Video.yaml 分流。通用 CloudFront、支付和验证码域名沿用常规规则。
-- Microsoft 登录、Windows 联网检测和 Steam 客户端连接例外内置在脚本中。日常维护直连、代理、下载和视频规则时，分别更新仓库根目录的 MyRules.yaml、proxy.yaml、download.yaml 和 Video.yaml。规则集刷新间隔为 24 小时。
+- Steam 的联网检测、连接服务器和登录使用系统 DNS 并走 Direct。服务器列表所在的 `api.steampowered.com` 单独走 Proxy，商店和社区仍按原规则分流。
+- Microsoft 登录和 Windows 联网检测例外内置在脚本中。日常维护直连、代理、下载和视频规则时，分别更新仓库根目录的 MyRules.yaml、proxy.yaml、download.yaml 和 Video.yaml。规则集刷新间隔为 24 小时。
 - 保留境外 UDP/443 限制，优先处理内网和已指定服务。若需 HTTP/3，可按需移除 buildRules 中的 UDP/443 规则。
 
 ## 本机参数

@@ -35,6 +35,11 @@ function buildDns(original, local) {
       ...local.nodeDns
     },
     "nameserver-policy": {
+      // Steam 客户端直连时，用系统 DNS 解析联网检测、登录和连接服务器。
+      "+.steamconnecttest.com": ["system"],
+      "+.steamserver.net": ["system"],
+      "api.steampowered.com": ["system"],
+      "login.steampowered.com": ["system"],
       "geosite:private,cn,geolocation-cn": domestic,
       "geosite:google,youtube,telegram,gfw,geolocation-!cn": foreign
     }
@@ -70,7 +75,7 @@ function buildRules() {
   const directHosts = [
     "account.live.com", "signup.live.com", "auth.live.com", "consent.live.com",
     "account.microsoft.com", "login.microsoft.com", "login.windows.net",
-    "login.microsoftonline-p.com", "api.steampowered.com", "login.steampowered.com"
+    "login.microsoftonline-p.com", "login.steampowered.com"
   ];
   const directDomains = [
     "login.live.com", "login.microsoftonline.com", "msauth.net", "msftauth.net",
@@ -83,6 +88,8 @@ function buildRules() {
   return [
     ...directHosts.map(host => "DOMAIN," + host + ",Direct"),
     ...suffixes(directDomains, "Direct"),
+    // 服务器列表 API 直连容易超时，实际游戏连接仍直连。
+    "DOMAIN,api.steampowered.com,Proxy",
     "RULE-SET,private,Direct",
     "RULE-SET,lancidr,Direct,no-resolve",
     "GEOIP,LAN,Direct,no-resolve",

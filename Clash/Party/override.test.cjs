@@ -13,6 +13,22 @@ function run(config, homeSettings) {
 const nodes = names => ({ proxies: names.map(name => ({ name })) });
 const groups = config => Object.fromEntries(config["proxy-groups"].map(g => [g.name, g]));
 
+test("Steam 使用系统 DNS，服务器列表走代理，连接服务器直连", () => {
+  const cfg = run(nodes(["JP01"]));
+  const policy = cfg.dns["nameserver-policy"];
+  for (const host of ["+.steamconnecttest.com", "+.steamserver.net", "api.steampowered.com", "login.steampowered.com"]) {
+    assert.deepEqual(policy[host], ["system"]);
+    const type = host.startsWith("+.") ? "DOMAIN-SUFFIX" : "DOMAIN";
+    const prefix = type + "," + host.replace(/^\+\./, "") + ",";
+    const target = host === "api.steampowered.com" ? "Proxy" : "Direct";
+    assert.deepEqual(cfg.rules.filter(rule => rule.startsWith(prefix)), [prefix + target]);
+    assert(cfg.rules.indexOf(prefix + target) < cfg.rules.indexOf("RULE-SET,steamCN,Direct"));
+  }
+  for (const host of ["+.steampowered.com", "store.steampowered.com", "+.steamcommunity.com"]) {
+    assert.equal(policy[host], undefined);
+  }
+});
+
 test("节点只属于一个地区，英文前缀不误匹配，过滤说明节点", () => {
   const g = groups(run(nodes(["TRUST - 日本", "US01", "sg-2", "HK 套餐", "台湾", "澳门", "韩国"])));
   assert.deepEqual(g.US.proxies, ["US01"]);
